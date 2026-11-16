@@ -123,7 +123,6 @@ test('region exploration, reference filters, keyboard access and mobile layouts'
     if (process.env.ATLAS_SCREENSHOT_DIR) await page.screenshot({ path: path.join(process.env.ATLAS_SCREENSHOT_DIR, 'map-desktop.png') });
     await page.locator('[data-open-reference="latest"]').click();
     assert.equal(await page.locator('.research-card').count(), data.researchUpdates.length);
-    assert.match(await page.locator('#reference-latest').innerText(), /Earlier paper · new to the map/i);
     if (process.env.ATLAS_SCREENSHOT_DIR) await page.screenshot({ path: path.join(process.env.ATLAS_SCREENSHOT_DIR, 'latest-desktop.png') });
     const archive = page.locator('#reference-latest > details');
     if (data.researchUpdates.length > 6) {
@@ -134,6 +133,7 @@ test('region exploration, reference filters, keyboard access and mobile layouts'
       await page.keyboard.press('Enter');
       assert.ok(await archive.locator('article').first().isVisible());
     }
+    assert.match(await page.locator('#reference-latest').innerText(), /Earlier paper · new to the map/i);
     const theory = page.locator('[data-update-paper="tomic2026"] .theory-connection');
     assert.equal(await theory.evaluate(el => el.open), false);
     await theory.locator('summary').focus();
