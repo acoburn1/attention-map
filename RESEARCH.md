@@ -167,3 +167,19 @@ Triage and follow-ups:
 - Butler and Xie retain accepted-manuscript labels in indexed primary pages; no eLife 107731 status upgrade was verified. Earlier Kemball-Cook, Phensy, Xu, Caulfield, Banerjee and Vaughn follow-ups remain open.
 
 Implementation: two references, two experiment walkthroughs and two guide comparisons; 118 references and 54 experiments. Theory totals remain 50 milestones / 68 sources. No new feature or topology change. The working tree was clean; fast-forwarded upstream 2cfd3f3 (README simplified to the site link) and preserved it. Validation continues with the existing documented Node/Edge test suite and content-version script, also described in THEORY.md and earlier research notes. Moved the earlier-paper-label browser assertion after archive expansion, since those entries are now archived. Validation: all three Node/Edge tests passed (17 guides, 54 experiments, 31 pathways and 118 references), covering citations, navigation, archive/keyboard access, local-file loading and 390/768 px overflow. Desktop and 390 px digest screenshots were visually inspected. git diff --check passed.
+
+
+## Weekly update — 23 November 2026
+
+Last successful literature search: **2026-11-23**. Window: **2026-11-09 through 2026-11-23**, with one-week overlap; next run starts **2026-11-16**. Targeted primary-literature searches covered pulvinar/LP, MD, TRN, SC and cortical/basal-ganglia interactions. Not a systematic review.
+
+- **Vanhoyland, Garcia Ramirez, Janssen & Theys**, [publisher](https://www.nature.com/articles/s41598-026-78323-6), November 9, DOI 10.1038/s41598-026-78323-6. Verified metadata/abstract and indexed primary manuscript clinical and receptive-field methods: two epilepsy patients, multi-unit recordings. Resolves last week's sample/scope follow-up; retain accepted-manuscript status.
+- **Mackenzie et al.**, [publisher](https://www.nature.com/articles/s41467-026-79431-7), November 17, DOI 10.1038/s41467-026-79431-7. Verified authors, clinical sample and results against primary abstract and indexed manuscript Figure 5/Discussion. VIM surgery and MD swelling localization are distinct. No precise nuclear selectivity or visual-attention outcome inferred. Both direct publisher requests encountered identity redirects; indexed primary text supported the included claims. Recheck final versions and full methods on later access.
+
+Triage/follow-ups:
+- November 23 TRN electrical-synapse interview is secondary coverage of the already included Vaughn work, not a new experiment. Conference abstracts and the psychosis framework review were not treated as new primary attention evidence.
+- Calzoni et al. visual-field SC routing has a published-version lead, DOI 10.1016/j.isci.2026.118240; reconcile with [earlier manuscript](https://pmc.ncbi.nlm.nih.gov/articles/PMC13232276/) and verify online date before integration.
+- Follow up [SNr competing-action reviewed preprint](https://elifesciences.org/reviewed-preprints/112772), dated November 5, for methods and the limits of transferring orofacial action results to visual orienting.
+- Nuttin version/methods, Kemball-Cook, Phensy, Xu, Caulfield, Banerjee and Vaughn follow-ups remain open. No status upgrades verified for existing accepted manuscripts or eLife 107731; retain current labels.
+
+Implementation: two references, two experiment walkthroughs and two theory milestones; expected 120 references, 56 experiments, 52 milestones / 70 history sources. No new feature or map edge. Working tree clean and origin/main matched 7d274a1 at start. Validation: all three Node/Edge tests passed (17 guides, 56 experiments, 31 pathways, 120 references), covering citations, navigation, archive, keyboard access, local-file loading and 390/768 px overflow. Desktop and 390 px digest previews were visually inspected. git diff --check passed.

@@ -46,3 +46,8 @@ Added Hosford et al. to the routing history and linked that history from TRN. Th
 ## Update — 9 November 2026
 
 Added Butler et al. to the ACC monitoring history as a macaque recording study, labeled peer-reviewed accepted manuscript. The editorial connection concerns prospective sampling and limits of fixation-only valuation, not a unique validation of expected-value-of-control theory or an established ACC–MD mechanism. Current totals: 50 milestones, 68 history sources and 116 library records.
+
+
+## Update — 23 November 2026
+
+Added Vanhoyland et al. to competition and Mackenzie et al. to control, each linked to its region experiment. Human LO recordings support a computational account without locating its source; postoperative MD swelling associations qualify the anatomical specificity of the human intervention. Updated only these histories' review dates. Totals: 52 milestones and 70 history sources.
