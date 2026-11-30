@@ -183,3 +183,21 @@ Triage/follow-ups:
 - Nuttin version/methods, Kemball-Cook, Phensy, Xu, Caulfield, Banerjee and Vaughn follow-ups remain open. No status upgrades verified for existing accepted manuscripts or eLife 107731; retain current labels.
 
 Implementation: two references, two experiment walkthroughs and two theory milestones; expected 120 references, 56 experiments, 52 milestones / 70 history sources. No new feature or map edge. Working tree clean and origin/main matched 7d274a1 at start. Validation: all three Node/Edge tests passed (17 guides, 56 experiments, 31 pathways, 120 references), covering citations, navigation, archive, keyboard access, local-file loading and 390/768 px overflow. Desktop and 390 px digest previews were visually inspected. git diff --check passed.
+
+
+## Weekly update — 30 November 2026
+
+Last successful literature search: **2026-11-30**. Window: **2026-11-16 through 2026-11-30**, with one-week overlap and older unresolved leads. Next search starts **2026-11-23**. Targeted searches covered pulvinar/LP, MD, TRN, SC, cortical attention and basal-ganglia interactions; not a systematic review.
+
+- **Calzoni et al.**, [published full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13785528/), DOI 10.1016/j.isci.2026.118240. Verified authors, tracing methods, findings and limitations. Online **November 13**, December 22 issue; this resolves the prior published-version follow-up. Added once, with the actual publication date.
+- **Miao et al.**, [primary record](https://pmc.ncbi.nlm.nih.gov/articles/PMC13779281/), DOI 10.64898/2026.11.10.763754, preprint v1 **November 12**. Record and abstract verified; November 20 secondary indexing is not publication. PMC lacks full text under the selected license. Follow up the original methods, recording state and connection inference before integrating; do not treat sensory physiology as a direct attention test.
+- November 23 electrical-synapse interview repeats existing Vaughn coverage. November 24 retrosplenial single-neuron projections are an anatomy follow-up, not currently evidence for a new attention operation. Seizure-network and demyelination studies were outside this focused expansion. A November 23 MD movement-planning news item points to a September preprint; no new-publication claim made.
+- Rafeh and Vanhoyland indexed primary manuscripts still carry article-in-press notices; no publication-status upgrade made. Existing Nuttin, Kemball-Cook, Phensy, Xu, Caulfield, Banerjee, Vaughn and SNr reviewed-preprint follow-ups remain open.
+
+### Feature cadence and next work
+
+Feature released **2026-11-30**: **Compare experiments**. Next feature due **2026-12-14**; at most one intervening weekly run without a new feature. The December 7 run should begin a focused next feature: curated comparison starting points organized by scientific question, connecting pairs to theory histories with explicit explanations of what does and does not transfer between experiments. This is a candidate, not a requirement to choose it over a better reader need.
+
+Comparison is linked from reference navigation and every region experiment, with two selectors grouped by region, swapping, direct sources, return links and a shareable route. It reuses regionGuides experiment summaries and paper metadata. New experiments therefore appear automatically; do not maintain a second copy of scientific claims. The comparison is a reading aid, not a ranking or pooled analysis. Route format: #compare/region/paper/region/paper; stable paper IDs survive reordered experiment lists. Small screens stack the two summaries.
+
+Validation: all three Node/Edge checks passed (17 guides, 57 experiments, 31 pathways, 121 references). Extended browser coverage verifies all experiment options, source-summary consistency, selection, swapping by keyboard, sharing/reload, browser Back, same-study guidance, guide entry and return, invalid-route fallback, local-file operation, and 390/768/1440 px overflow. Desktop and phone comparison previews inspected. Existing citation, archive and navigation checks passed. No new map edge or theory milestone; history totals remain 52 / 70. Working tree was clean and origin/main matched ec71af6 at start.

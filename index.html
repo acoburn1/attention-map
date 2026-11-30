@@ -156,6 +156,15 @@
   .reference-tab { border: 1px solid #344461; background: #111a30; color: #aebed8; border-radius: 999px; padding: 7px 11px; cursor: pointer; font-size: 11.5px; white-space: nowrap; }
   .reference-tab.active { border-color: #6d9de9; background: rgba(79,140,255,.2); color: #fff; }
   .reference-body { min-height: 0; overflow: auto; padding: 18px 20px 28px; }
+  .comparison-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 18px 0; }
+  .comparison-grid > * { min-width: 0; }
+  .comparison-grid label { display: block; color: #cbd6e8; font-size: 13px; line-height: 1.6; }
+  .comparison-grid select { display: block; width: 100%; min-width: 0; margin-top: 6px; padding: 10px; color: #eef3fc; background: #131d32; border: 1px solid #526788; border-radius: 8px; }
+  .comparison-grid .guide-section { margin-top: 0; overflow-wrap: anywhere; }
+  .comparison-grid .guide-section dl { grid-template-columns: 1fr; gap: 5px; }
+  .comparison-grid .guide-section dd { margin-bottom: 12px; }
+  .comparison-grid a { overflow-wrap: anywhere; }
+  @media(max-width:700px) { .comparison-grid { grid-template-columns: 1fr; } }
   .reference-panel[hidden] { display: none; }
   .research-list { display: grid; gap: 14px; max-width: 900px; margin: 18px auto; }
   .research-card { margin: 0; }
@@ -441,6 +450,7 @@
     <nav class="reference-tabs" aria-label="Reference sections">
       <button class="reference-tab" data-reference-tab="latest">Latest research</button>
       <button class="reference-tab" data-reference-tab="regions">Region explorer</button>
+      <button class="reference-tab" data-reference-tab="compare">Compare experiments</button>
       <button class="reference-tab" data-reference-tab="theory">Theory development</button>
       <button class="reference-tab active" data-reference-tab="synthesis">Synthesis</button>
       <button class="reference-tab" data-reference-tab="library">Literature library</button>
@@ -449,6 +459,7 @@
     <div class="reference-body">
       <section class="reference-panel" id="reference-latest" aria-labelledby="latestTitle" hidden></section>
 <section class="reference-panel" id="reference-notes" aria-labelledby="notesTitle" hidden></section>
+<section class="reference-panel" id="reference-compare" aria-labelledby="compareTitle" hidden></section>
 <section class="reference-panel" id="reference-theory" aria-labelledby="theoryTitle" hidden></section>
       <section class="reference-panel" id="reference-regions" hidden></section>
       <section class="reference-panel" id="reference-synthesis"></section>
@@ -458,7 +469,7 @@
   </div>
 </div>
 
-<script src="region-content.js?v=331322c64703"></script>
+<script src="region-content.js?v=687f77b4bd7f"></script>
 <script>
 const papers = {
   saalmann2012: {
@@ -1241,6 +1252,7 @@ function setReferenceTab(tab){
   if(tab==='library') renderLibrary();
   if(tab==='regions') renderRegionExplorer();
   else if(tab==='theory') renderTheoryExplorer();
+  else if(tab==='compare') renderComparison();
   else {
     clearRegionHash();
     if(tab==='latest'||tab==='notes') history.replaceState(null,'',location.pathname+location.search+(tab==='latest'?'#latest':'#developer-notes'));
@@ -1268,6 +1280,43 @@ let exploredRegion='mdpulv';
 let guideSection='anatomy';
 const guideSections={anatomy:'Orientation',history:'Theory development',mechanisms:'Mechanisms',experiments:'Experiments',questions:'Open questions'};
 let theorySelection=null, theoryConnection=null;
+let comparisonSelection=['md/mackenzie2026','md/bolkan2017'];
+function comparisonExperiment(key){
+  const [region,paper]=key.split('/');
+  return regionGuides[region]?.experiments.find(e=>e.paper===paper);
+}
+function validComparison(key){return typeof key==='string'&&!!comparisonExperiment(key);}
+function updateComparisonHash(){
+  const hash='#compare/'+comparisonSelection.join('/');
+  if(location.hash!==hash) history.pushState(null,'',hash);
+}
+function openComparison(left=comparisonSelection[0],right=comparisonSelection[1],opener=null,updateUrl=true){
+  if(!validComparison(left)||!validComparison(right)) return;
+  comparisonSelection=[left,right];openReference('compare',opener);
+  if(updateUrl) updateComparisonHash();
+}
+function renderComparison(){
+  const root=document.getElementById('reference-compare');
+  const options=selected=>nodes.map(n=>'<optgroup label="'+esc(n.name)+'">'+regionGuides[n.id].experiments.map(e=>{
+    const key=n.id+'/'+e.paper,p=papers[e.paper];
+    return '<option value="'+esc(key)+'"'+(key===selected?' selected':'')+'>'+esc(p.authors.split(',')[0])+' '+p.year+' · '+esc(e.question)+'</option>';
+  }).join('')+'</optgroup>').join('');
+  root.innerHTML='<h2 class="atlas-heading" id="compareTitle">Compare experiments</h2><p class="atlas-deck">Put two studies side by side. What was measured, changed, and left unresolved?</p><div class="reference-note">Compare the task, species and intervention before comparing conclusions. A difference between studies is not automatically a contradiction. These are curated summaries, not a pooled analysis or an evidence ranking.</div><div class="comparison-grid">'+comparisonSelection.map((key,i)=>'<label for="compare'+i+'">Study '+(i+1)+'<select id="compare'+i+'">'+options(key)+'</select></label>').join('')+'</div><button class="tool-btn" id="compareSwap">Swap studies</button><p id="compareStatus" class="atlas-note" aria-live="polite"></p><div class="comparison-grid" id="comparisonCards"></div><label class="atlas-note" for="comparisonLink">Share this comparison</label><input class="atlas-permalink" id="comparisonLink" readonly>';
+  const update=()=>{
+    root.querySelector('#comparisonCards').innerHTML=comparisonSelection.map((key,i)=>{
+      const [region]=key.split('/'),e=comparisonExperiment(key),p=papers[e.paper];
+      return '<div data-comparison-study="'+esc(key)+'"><h3>Study '+(i+1)+' · '+esc(nodeById[region].abbr)+'</h3><p class="paper-meta">'+esc(p.status||'Publication status not separately recorded')+(p.publicationDate?' · Published '+displayDate(p.publicationDate):'')+'</p><p class="research-source"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></p>'+experimentCard(e)+'<button class="text-link" data-comparison-guide="'+esc(region)+'">Open '+esc(nodeById[region].abbr)+' experiments →</button></div>';
+    }).join('');
+    root.querySelectorAll('[data-compare-paper]').forEach(b=>b.remove());
+    root.querySelectorAll('[data-comparison-guide]').forEach(b=>b.addEventListener('click',()=>{guideSection='experiments';openRegion(b.dataset.comparisonGuide,b);}));
+    root.querySelector('#compareStatus').textContent=comparisonSelection[0]===comparisonSelection[1]?'The same study is selected twice. Choose another study to compare.':'Showing two experiment summaries, with their limitations.';
+    root.querySelector('#comparisonLink').value=location.href.split('#')[0]+'#compare/'+comparisonSelection.join('/');
+  };
+  root.querySelectorAll('select').forEach((select,i)=>select.addEventListener('change',()=>{comparisonSelection[i]=select.value;updateComparisonHash();update();}));
+  root.querySelector('#compareSwap').addEventListener('click',()=>{comparisonSelection.reverse();comparisonSelection.forEach((key,i)=>root.querySelector('#compare'+i).value=key);updateComparisonHash();update();});
+  root.querySelector('#comparisonLink').addEventListener('focus',e=>e.target.select());
+  update();
+}
 function historyLinks(ids){
   return `<div class="claim-links">${ids.map(id=>`<button class="citation-chip" data-history-link="${id}">${esc(theoryHistories[id].title)} →</button>`).join('')}</div>`;
 }
@@ -1330,7 +1379,7 @@ function bindRegionLinks(root){
   root.querySelectorAll('[data-region-link]').forEach(b=>b.addEventListener('click',()=>openRegion(b.dataset.regionLink,b)));
 }
 function clearRegionHash(){
-  if(/^#(?:region\/|theory(?:\/|$)|connection\/)/.test(location.hash)||['#latest','#developer-notes'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
+  if(/^#(?:region\/|theory(?:\/|$)|connection\/)/.test(location.hash)||['#latest','#developer-notes'].includes(location.hash)||/^#compare(?:\/|$)/.test(location.hash)) history.replaceState(null,'',location.pathname+location.search);
 }
 function updateRegionHash(){
   const hash=`#region/${exploredRegion}/${guideSection}`;
@@ -1350,7 +1399,7 @@ function guideSectionCard(s){
 }
 function experimentCard(s){
   const p=papers[s.paper];
-  return `<article class="guide-section"><div class="detail-kicker">${esc((paperMeta[s.paper]?.methods||[]).join(' · '))}</div><h3>${esc(s.question)}</h3><div class="paper-meta">${esc(p.authors)} · ${p.year} · ${esc(p.species)}</div><dl><dt>Design</dt><dd>${esc(s.design)}</dd><dt>Finding</dt><dd>${esc(s.result)}</dd><dt>What it leaves open</dt><dd>${esc(s.limit)}</dd></dl>${citationLinks([s.paper])}</article>`;
+  return `<article class="guide-section"><div class="detail-kicker">${esc((paperMeta[s.paper]?.methods||[]).join(' · '))}</div><h3>${esc(s.question)}</h3><div class="paper-meta">${esc(p.authors)} · ${p.year} · ${esc(p.species)}</div><dl><dt>Design</dt><dd>${esc(s.design)}</dd><dt>Finding</dt><dd>${esc(s.result)}</dd><dt>What it leaves open</dt><dd>${esc(s.limit)}</dd></dl>${citationLinks([s.paper])}<button class="text-link" data-compare-paper="${esc(s.paper)}">Compare this experiment →</button></article>`;
 }
 function renderRegionExplorer(){
   const n=nodeById[exploredRegion], g=regionGuides[exploredRegion];
@@ -1377,6 +1426,7 @@ function renderRegionExplorer(){
       <h3>Suggested reading order</h3>${g.reading.map((id,i)=>{const p=papers[id];return `<div class="reading-step"><span>${i+1}. ${esc(p.authors)} · ${p.year}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></div>`;}).join('')}
       <div class="detail-block"><h3>Share this guide</h3><button class="tool-btn" id="copyRegionLink">Copy guide link</button><input class="atlas-permalink" id="regionPermalink" aria-label="Guide link" readonly value="${esc(location.href.split('#')[0]+`#region/${n.id}/${guideSection}`)}"><div class="atlas-note" id="copyRegionStatus" aria-live="polite"></div></div>
     </aside></div>`;
+  root.querySelectorAll('[data-compare-paper]').forEach(b=>b.addEventListener('click',()=>{const left=n.id+'/'+b.dataset.comparePaper;openComparison(left,left==='md/bolkan2017'?'md/mackenzie2026':'md/bolkan2017',b);}));
   root.querySelector('#atlasRegion').addEventListener('change',e=>openRegion(e.target.value));
   const step=delta=>openRegion(nodes[(nodes.findIndex(x=>x.id===n.id)+delta+nodes.length)%nodes.length].id);
   root.querySelector('#atlasPrev').addEventListener('click',()=>step(-1));
@@ -1403,6 +1453,11 @@ function revealNode(id){
   transform={x:0,y:0,k:1};updateTransform();setView('overview');selectItem('node',id);
 }
 function readRegionHash(){
+  if(/^#compare(?:\/|$)/.test(location.hash)){
+    const parts=location.hash.split('/');
+    const left=parts.slice(1,3).join('/'), right=parts.slice(3,5).join('/');
+    openComparison(validComparison(left)?left:undefined,validComparison(right)?right:undefined,null,false);return;
+  }
   if(location.hash==='#latest'){openReference('latest');return;}
   if(location.hash==='#developer-notes'){openReference('notes');return;}
   const theoryMatch=location.hash.match(/^#theory(?:\/([a-z]+))?$/);
@@ -1412,7 +1467,7 @@ function readRegionHash(){
   const match=location.hash.match(/^#region\/([a-z0-9]+)(?:\/([a-z]+))?$/);
   if(match&&regionGuides[match[1]]&&(!match[2]||guideSections[match[2]])){
     guideSection=match[2]||'anatomy';openRegion(match[1],null,false);
-  }else if(!referenceModal.hidden&&(!document.getElementById('reference-regions').hidden||!document.getElementById('reference-theory').hidden)){closeReference();}
+  }else if(!referenceModal.hidden&&(!document.getElementById('reference-regions').hidden||!document.getElementById('reference-theory').hidden||!document.getElementById('reference-compare').hidden)){closeReference();}
 }
 window.addEventListener('hashchange',readRegionHash);
 document.addEventListener('keydown',e=>{
@@ -1426,7 +1481,7 @@ document.addEventListener('keydown',e=>{
 renderSynthesis(); renderGlossary(); renderResearchUpdates();
 document.getElementById('sidebarPaperCount').textContent=`${paperCatalog.length} papers`;
 document.querySelectorAll('[data-open-reference]').forEach(b=>b.addEventListener('click',()=>b.dataset.openReference==='regions'?openRegion(exploredRegion,b):b.dataset.openReference==='theory'?openTheory(null,b):openReference(b.dataset.openReference,b)));
-document.querySelectorAll('.reference-tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.referenceTab==='theory'){openTheory(null,b);return;}setReferenceTab(b.dataset.referenceTab);if(b.dataset.referenceTab==='regions')updateRegionHash();}));
+document.querySelectorAll('.reference-tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.referenceTab==='compare'){openComparison(undefined,undefined,b);return;}if(b.dataset.referenceTab==='theory'){openTheory(null,b);return;}setReferenceTab(b.dataset.referenceTab);if(b.dataset.referenceTab==='regions')updateRegionHash();}));
 document.getElementById('referenceClose').addEventListener('click',closeReference);
 referenceModal.addEventListener('click',e=>{if(e.target===referenceModal)closeReference();});
 

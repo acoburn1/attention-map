@@ -349,6 +349,51 @@ test('region exploration, reference filters, keyboard access and mobile layouts'
     assert.match(await page.locator('#guideContent').innerText(), /competing channel/);
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '#theory/sampling');
     assert.match(await page.locator('#reference-theory').innerText(), /Brookshire/);
+    // Comparison preserves curated evidence, navigation and a shareable selection.
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto(url+'/#compare/md/mackenzie2026/md/bolkan2017');
+    assert.ok(await page.locator('#compareTitle').isVisible());
+    assert.equal(await page.locator('#compare0').inputValue(),'md/mackenzie2026');
+    assert.equal(await page.locator('#compare1').inputValue(),'md/bolkan2017');
+    assert.equal(await page.locator('#compare0 option').count(),Object.values(data.regionGuides).reduce((n,g)=>n+g.experiments.length,0));
+    assert.match(await page.locator('#comparisonCards').innerText(),/Thirty-seven/);
+    assert.match(await page.locator('#comparisonCards').innerText(),/VIM/);
+    await page.locator('#compare1').selectOption('v4/vanhoyland2026');
+    const comparisonUrl=await page.locator('#comparisonLink').inputValue();
+    assert.equal(comparisonUrl,page.url());
+    await page.locator('#compareSwap').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#compare0').inputValue(),'v4/vanhoyland2026');
+    await page.goBack();
+    await page.waitForFunction(()=>document.querySelector('#compare0')?.value==='md/mackenzie2026');
+    assert.equal(await page.locator('#compare1').inputValue(),'v4/vanhoyland2026');
+    await page.reload();
+    assert.match(await page.locator('#comparisonCards').innerText(),/two epilepsy patients/);
+    await page.locator('#compare1').selectOption('md/mackenzie2026');
+    assert.match(await page.locator('#compareStatus').innerText(),/same study/);
+    await page.locator('#compare1').selectOption('v4/vanhoyland2026');
+    await page.locator('[data-comparison-guide="v4"]').click();
+    assert.equal(await page.locator('#atlasRegion').inputValue(),'v4');
+    await page.locator('#guideContent [data-compare-paper="vanhoyland2026"]').click();
+    assert.equal(await page.locator('#compare0').inputValue(),'v4/vanhoyland2026');
+    await page.locator('[data-reference-tab="latest"]').click();
+    await page.locator('[data-reference-tab="compare"]').click();
+    assert.ok(await page.locator('#compareTitle').isVisible());
+    for(const width of [1440,768,390]){
+      await page.setViewportSize({width,height:1000});
+      await page.goto(comparisonUrl);
+      assert.ok(await page.locator('.reference-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      if(process.env.ATLAS_SCREENSHOT_DIR){
+        await page.screenshot({path:path.join(process.env.ATLAS_SCREENSHOT_DIR,'compare-'+width+'.png')});
+        await page.locator('#comparisonCards').scrollIntoViewIfNeeded();
+        await page.screenshot({path:path.join(process.env.ATLAS_SCREENSHOT_DIR,'compare-cards-'+width+'.png')});
+      }
+    }
+    await page.goto(pathToFileURL(path.join(root,'index.html')).href+'#compare/sc/calzoni2026/sc/cover2026');
+    assert.match(await page.locator('#comparisonCards').innerText(),/MAPseq/);
+    await page.goto(url+'/#compare/missing/unknown/missing/unknown');
+    assert.ok(await page.locator('#compareTitle').isVisible());
+    assert.equal(await page.locator('[data-comparison-study]').count(),2);
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();
